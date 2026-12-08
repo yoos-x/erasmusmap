@@ -609,7 +609,7 @@ async function selectAgreement(file) {
       agreementRows = uploadPairs;
       agreementNotice = "Amsterdam sample recognised. Compare these five rows with the PDF before saving.";
     } else {
-      agreementNotice = "PDF available to preview. Download and select the Amsterdam test PDF to review its sample course mapping.";
+      agreementNotice = "PDF available to preview. To review a sample course mapping, select the Amsterdam PDF provided with the test materials.";
     }
   } catch (error) {
     if (agreementFile !== file) return;
@@ -632,8 +632,8 @@ function profilePage() {
       <button class="grid-space">Save Profile</button>
     </form>
     <section class="panel grid-space"><h2>Learning Agreement</h2>
-      <p class="muted">Download the Amsterdam test PDF, then select it below to review and save a draft.</p>
-      <p>${sampleLink(1, "Download LA-02 sample PDF")}</p>
+      <p class="muted">Select a Learning Agreement PDF to review and save a draft.</p>
+
       ${field("Upload Learning Agreement (PDF)", '<input id="agreement-file" type="file" accept=".pdf,application/pdf">')}
       <p id="agreement-status" role="status">${agreementFile ? escape(agreementFile.name) : "No PDF selected."}</p>
       ${button("Open PDF", "agreement-open", "", true, !agreementFile)}
