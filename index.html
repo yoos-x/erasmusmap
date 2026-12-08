@@ -218,7 +218,7 @@ let byId;
 let homeId = "";
 let host = "ugr";
 let shortlistHost = "";
-let showCoverage = false;
+let showCoverage = false, guideQuery = "";
 let agreementFile;
 let agreementRows = [];
 let agreementNotice = "";
@@ -504,7 +504,7 @@ function guideCards() {
 function universityDetails(id) {
   const stats = universityStats(id, guideSelection.size ? [...guideSelection] : savedSchools[id] ?? []);
   const catalogueUrl = stats.catalogue[0]?.catalogueUrl;
-  return `<p class="crumb"><a href="#guides">University Guides</a> · ${schools[id].name}</p>
+  return `<p class="crumb"><a class="button secondary" href="#guides">← Back to University Guides</a></p>
     <h1>${schools[id].name}</h1>
     <p class="muted">${id === "ugr" ? "Spain" : "Netherlands"} · Informatics · 2026/27</p>
     <section class="panel grid-space">
@@ -660,7 +660,7 @@ function courseDetails(course, back) {
     `<li>${escape([meeting.weekdayLabel, [meeting.startTime, meeting.endTime].filter(Boolean).join("–"), meeting.room, meeting.group && `Group ${meeting.group}`].filter(Boolean).join(" · "))}</li>`).join("");
   const records = historicalPairs.filter(pair => pair.host === course.id);
   const canSave = ["results", "compare"].includes(back.route) && course.school === host;
-  return `<p class="crumb"><a href="#${back.route}">${escape(back.label)}</a> › Course Details</p>
+  return `<p class="crumb"><a class="button secondary" href="#${back.route}">← Back to ${escape(back.label)}</a></p>
     <h1 id="course-title" tabindex="-1">${escape(course.title)}</h1>
     <p class="muted">${schools[course.school].name} · 2026/27</p>
     <section class="panel grid-space">
@@ -712,7 +712,7 @@ function render() {
   const pages = { search: coursePicker, results: resultsPage, compare: comparison, guides, shortlist, profile: profilePage };
   app.innerHTML = course ? courseDetails(course, back) : university ? universityDetails(university) : pages[page]();
   if (page === "results") updateResults();
-  if (page === "guides") updateGuideList();
+  if (page === "guides") { document.querySelector("#guide-query").value = guideQuery; updateGuideList(); }
 }
 
 function notify(message) {
@@ -798,7 +798,7 @@ app.addEventListener("submit", event => {
 app.addEventListener("input", event => {
   const input = event.target;
   if (input.name === "home") input.setCustomValidity("");
-  if (input.id === "guide-query") updateGuideList();
+  if (input.id === "guide-query") { guideQuery = input.value; updateGuideList(); }
   if (input.dataset.filter === "query") {
     filters.query = input.value;
     updateResults();
