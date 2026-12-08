@@ -474,7 +474,7 @@ function universityStats(id, moduleIds = [...guideSelection]) {
 
 function universityActions(id) {
   return `<div class="actions">
-    <a class="button secondary" href="#university-${id}">View Details</a>
+    <a class="button secondary" href="#university-${id}${location.hash === "#shortlist" ? "?from=shortlist" : ""}">View Details</a>
     ${button(Object.hasOwn(savedSchools, id) ? "Remove university" : "☆ Save university", "university-save", id, true)}
   </div>`;
 }
@@ -501,10 +501,10 @@ function guideCards() {
   </section>`;
 }
 
-function universityDetails(id) {
+function universityDetails(id, back) {
   const stats = universityStats(id, guideSelection.size ? [...guideSelection] : savedSchools[id] ?? []);
   const catalogueUrl = stats.catalogue[0]?.catalogueUrl;
-  return `<p class="crumb"><a class="button secondary" href="#guides">← Back to University Guides</a></p>
+  return `<p class="crumb"><a class="button secondary" href="#${back}">Back</a></p>
     <h1>${schools[id].name}</h1>
     <p class="muted">${id === "ugr" ? "Spain" : "Netherlands"} · Informatics · 2026/27</p>
     <section class="panel grid-space">
@@ -660,7 +660,7 @@ function courseDetails(course, back) {
     `<li>${escape([meeting.weekdayLabel, [meeting.startTime, meeting.endTime].filter(Boolean).join("–"), meeting.room, meeting.group && `Group ${meeting.group}`].filter(Boolean).join(" · "))}</li>`).join("");
   const records = historicalPairs.filter(pair => pair.host === course.id);
   const canSave = ["results", "compare"].includes(back.route) && course.school === host;
-  return `<p class="crumb"><a class="button secondary" href="#${back.route}">← Back to ${escape(back.label)}</a></p>
+  return `<p class="crumb"><a class="button secondary" href="#${back.route}" title="Return to ${escape(back.label)}">Back</a></p>
     <h1 id="course-title" tabindex="-1">${escape(course.title)}</h1>
     <p class="muted">${schools[course.school].name} · 2026/27</p>
     <section class="panel grid-space">
@@ -698,7 +698,7 @@ function render() {
   if (homeId) backLinks.results = { route: "results", label: "Search Results", nav: "search" };
   if (homeId && selectedCourses.size) backLinks.compare = { route: "compare", label: "Course Comparison", nav: "search" };
   for (const id of destinations) {
-    backLinks[`university-${id}`] = { route: `university-${id}`, label: schools[id].name, nav: "guides" };
+    const guide = `university-${id}`; backLinks[guide] = { route: guide, label: schools[id].name, nav: "guides" }; backLinks[`${guide}?from=shortlist`] = { ...backLinks[guide], route: `${guide}?from=shortlist`, nav: "shortlist" };
   }
   const back = Object.hasOwn(backLinks, from) ? backLinks[from] : backLinks.search;
   if (!university && !course && (!["search", "results", "compare", "guides", "shortlist", "profile"].includes(page) ||
@@ -710,7 +710,7 @@ function render() {
     else link.removeAttribute("aria-current");
   });
   const pages = { search: coursePicker, results: resultsPage, compare: comparison, guides, shortlist, profile: profilePage };
-  app.innerHTML = course ? courseDetails(course, back) : university ? universityDetails(university) : pages[page]();
+  app.innerHTML = course ? courseDetails(course, back) : university ? universityDetails(university, from === "shortlist" ? "shortlist" : "guides") : pages[page]();
   if (page === "results") updateResults();
   if (page === "guides") { document.querySelector("#guide-query").value = guideQuery; updateGuideList(); }
 }
